@@ -22,6 +22,7 @@ import Budgets from './components/Budgets.jsx';
 import ExpenseForm from './components/ExpenseForm.jsx';
 import ExpenseList from './components/ExpenseList.jsx';
 import Summary from './components/Summary.jsx';
+import { downloadCsv, expensesToCsv } from './csv.js';
 
 // Month helpers. A month is written like "2026-12".
 const formatMonth = (date) =>
@@ -164,6 +165,15 @@ export default function App() {
       setError(err.message);
     }
   }
+    // Download every expense (all months) as a CSV file.
+  async function handleExport() {
+    try {
+      const all = await getExpenses();
+      downloadCsv(`expenses-${new Date().toISOString().slice(0, 10)}.csv`, expensesToCsv(all));
+    } catch (err) {
+      setError(err.message);
+    }
+  }
 
   if (checking) {
     return (
@@ -183,6 +193,9 @@ export default function App() {
         {user && (
           <div className="user-box">
             <span className="muted">Hi, {user.name}</span>
+            <button type="button" className="ghost small" onClick={handleExport}>
+              Export CSV
+            </button>
             <button type="button" className="ghost small" onClick={handleLogout}>
               Log out
             </button>
